@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Times Tables Speed Racer</title>
+<style>
+  :root {
+    --bg: #f3f7fc;
+    --card: #ffffff;
+    --ink: #0f2544;
+    --muted: #526682;
+    --line: #dbe5f2;
+    --blue-1: #0e4a9e;
+    --blue-2: #1c73e8;
+    --blue-soft: #eaf2ff;
+    --green: #16a34a;
+    --green-soft: #dcfce7;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+    --gold: #f59e0b;
+    --red: #dc2626;
+    --red-soft: #fee2e2;
+    --radius: 16px;
+    --shadow: 0 4px 16px rgba(15, 37, 68, 0.07);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.4;
+    min-height: 100vh;
+    padding: 12px 12px 24px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .app {
+    max-width: 480px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 2px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--blue-1), var(--blue-2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 3px 8px rgba(28, 115, 232, 0.25);
+  }
+  .brand h1 {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+    color: var(--ink);
+    line-height: 1.15;
+  }
+  .brand p {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .badge-offline {
+    font-size: 11px;
+    font-weight: 700;
+    color: #0f766e;
+    background: #ccfbf1;
+    padding: 4px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: var(--shadow);
+  }
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    gap: 8px;
+  }
+  .section-title {
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--muted);
+  }
+  .section-note {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  /* Hero Card */
+  .hero {
+    background: linear-gradient(140deg, var(--blue-1) 0%, var(--blue-2) 100%);
+    color: #ffffff;
+    border: none;
+    position: relative;
+    overflow: hidden;
+    padding: 15px;
+  }
+  .checker-strip {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 7px;
+    background-image: linear-gradient(45deg, rgba(255,255,255,0.28) 25%, transparent 25%, transparent 75%, rgba(255,255,255,0.28) 75%),
+                      linear-gradient(45deg, rgba(255,255,255,0.28) 25%, transparent 25%, transparent 75%, rgba(255,255,255,0.28) 75%);
+    background-size: 14px 14px;
+    background-position: 0 0, 7px 7px;
+  }
+  .hero-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .hero-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: rgba(255, 255, 255, 0.82);
+  }
+  .hero-track-name {
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: -0.4px;
+    margin-top: 2px;
+  }
+  .demo-pill {
+    font-size: 10px;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    padding: 3px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .hero-stat {
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 11px;
+    padding: 8px 9px;
+  }
+  .hero-stat-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.8);
+  }
+  .hero-stat-val {
+    font-size: 16px;
+    font-weight: 800;
+    margin-top: 2px;
+  }
+  .stars-gold {
+    color: #fde047;
+    letter-spacing: 1px;
+  }
+  .stars-dim {
+    color: rgba(255, 255, 255, 0.35);
+  }
+
+  /* Race Track Bar */
+  .track-wrap {
+    background: #1e293b;
+    border-radius: 12px;
+    padding: 10px 12px 9px;
+    margin-bottom: 12px;
+    position: relative;
+    border: 2px solid rgba(255, 255, 255, 0.18);
+  }
+  .track-road {
+    position: relative;
+    height: 30px;
+    display: flex;
+    align-items: center;
+  }
+  .track-dashes {
+    position: absolute;
+    left: 8px;
+    right: 22px;
+    top: 50%;
+    height: 3px;
+    transform: translateY(-50%);
+    background: repeating-linear-gradient(90deg, rgba(255,255,255,0.45) 0 10px, transparent 10px 18px);
+  }
+  .track-fill {
+    position: absolute;
+    left: 8px;
+    top: 50%;
+    height: 4px;
+    transform: translateY(-50%);
+    background: #38bdf8;
+    border-radius: 4px;
+    transition: width 0.25s ease;
+  }
+  .track-dots {
+    position: absolute;
+    left: 8px;
+    right: 24px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+  .track-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+  }
+  .track-dot.done {
+    background: #4ade80;
+    box-shadow: 0 0 6px #4ade80;
+  }
+  .track-car {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -56%);
+    transition: left 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 3;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
+  }
+  .track-flag {
+    position: absolute;
+    right: 2px;
+    top: 50%;
+    transform: translateY(-52%);
+    z-index: 2;
+  }
+  .track-caption {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.72);
+    margin-top: 4px;
+  }
+
+  /* Primary CTA */
+  .btn-start {
+    width: 100%;
+    border: none;
+    border-radius: 13px;
+    background: #facc15;
+    color: #0f2544;
+    font-size: 16px;
+    font-weight: 900;
+    padding: 13px 16px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #ca8a04;
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn-start:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #ca8a04;
+  }
+
+  /* Mode & Table Picker */
+  .mode-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .mode-btn {
+    border: 2px solid var(--line);
+    background: #f8fbff;
+    border-radius: 12px;
+    padding: 9px 10px;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .mode-btn strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .mode-btn span {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .mode-btn.active {
+    border-color: var(--blue-2);
+    background: var(--blue-soft);
+  }
+  .table-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+  }
+  .table-btn {
+    border: 2px solid var(--line);
+    background: #ffffff;
+    border-radius: 11px;
+    padding: 8px 4px 6px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, transform 0.08s;
+  }
+  .table-btn:active { transform: scale(0.97); }
+  .table-btn .t-num {
+    display: block;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1.1;
+  }
+  .table-btn .t-stars {
+    display: block;
+    font-size: 10px;
+    margin-top: 2px;
+    min-height: 13px;
+    color: var(--gold);
+    letter-spacing: 0.5px;
+  }
+  .table-btn .t-stars.empty {
+    color: #cbd5e1;
+  }
+  .table-btn.active {
+    border-color: var(--blue-2);
+    background: var(--blue-soft);
+  }
+
+  /* Active Race Screen */
+  .race-hud {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .hud-pill {
+    background: var(--blue-soft);
+    color: var(--blue-1);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 5px 10px;
+    border-radius: 999px;
+  }
+  .hud-timer {
+    font-variant-numeric: tabular-nums;
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--ink);
+  }
+  .btn-quit {
+    border: 1px solid var(--line);
+    background: #ffffff;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .race-track-light {
+    background: #0f2544;
+    border-radius: 13px;
+    padding: 10px 12px 8px;
+    margin-bottom: 12px;
+  }
+  .question-box {
+    text-align: center;
+    background: linear-gradient(180deg, #f8fbff 0%, #edf4ff 100%);
+    border: 2px solid #d2e4ff;
+    border-radius: 15px;
+    padding: 18px 12px 14px;
+    margin-bottom: 12px;
+  }
+  .question-kicker {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--muted);
+  }
+  .question-text {
+    font-size: 40px;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    color: var(--ink);
+    margin: 4px 0 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .feedback-bar {
+    min-height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
+    border-radius: 8px;
+    padding: 3px 10px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .feedback-bar.idle {
+    color: var(--muted);
+    background: transparent;
+  }
+  .feedback-bar.good {
+    color: #166534;
+    background: var(--green-soft);
+  }
+  .feedback-bar.hint {
+    color: #92400e;
+    background: var(--amber-soft);
+  }
+  .choices-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 11px;
+  }
+  .choice-btn {
+    border: 2px solid #cbd9ec;
+    background: #ffffff;
+    color: var(--ink);
+    font-size: 26px;
+    font-weight: 900;
+    padding: 15px 10px;
+    border-radius: 14px;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #cbd9ec;
+    transition: transform 0.08s, background 0.12s, border-color 0.12s;
+    font-variant-numeric: tabular-nums;
+  }
+  .choice-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #cbd9ec;
+  }
+  .choice-btn.correct {
+    background: var(--green-soft);
+    border-color: var(--green);
+    color: #14532d;
+    box-shadow: 0 3px 0 #16a34a;
+  }
+  .choice-btn.wrong {
+    background: var(--amber-soft);
+    border-color: var(--amber);
+    color: #78350f;
+    box-shadow: 0 3px 0 #d97706;
+  }
+  .choice-btn:disabled {
+    cursor: default;
+  }
+  .kbd-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .kbd-input {
+    flex: 1;
+    border: 2px solid var(--line);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    background: #f8fbff;
+    outline: none;
+  }
+  .kbd-input:focus {
+    border-color: var(--blue-2);
+    background: #ffffff;
+  }
+  .kbd-go {
+    border: none;
+    background: var(--blue-2);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 800;
+    padding: 10px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  /* Summary Screen */
+  .summary-hero {
+    text-align: center;
+    background: linear-gradient(140deg, var(--blue-1) 0%, var(--blue-2) 100%);
+    color: #ffffff;
+    border: none;
+    position: relative;
+    overflow: hidden;
+  }
+  .pb-badge {
+    display: inline-block;
+    background: #facc15;
+    color: #0f2544;
+    font-size: 11px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  .summary-title {
+    font-size: 23px;
+    font-weight: 900;
+    margin-top: 2px;
+  }
+  .summary-stars {
+    font-size: 36px;
+    line-height: 1.1;
+    margin: 8px 0 6px;
+    letter-spacing: 4px;
+  }
+  .summary-sub {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.88);
+    font-weight: 600;
+  }
+  .summary-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .tricky-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .tricky-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--amber-soft);
+    border: 1px solid #fcd34d;
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 14px;
+    font-weight: 800;
+    color: #78350f;
+  }
+  .tricky-item span {
+    font-size: 12px;
+    font-weight: 600;
+    color: #92400e;
+  }
+  .flawless-box {
+    background: var(--green-soft);
+    border: 1px solid #86efac;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #166534;
+    text-align: center;
+  }
+  .summary-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .btn-secondary {
+    border: 2px solid var(--line);
+    background: #ffffff;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 800;
+    padding: 11px 12px;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .btn-primary-sm {
+    border: none;
+    background: var(--blue-2);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 11px 12px;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+
+  /* Personal Bests Board */
+  .pb-summary-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .pb-tile {
+    background: #f8fbff;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 8px;
+    text-align: center;
+  }
+  .pb-tile-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .pb-tile-val {
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--ink);
+    margin-top: 2px;
+  }
+  .pb-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .pb-table th {
+    text-align: left;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    padding: 6px 4px;
+    border-bottom: 1px solid var(--line);
+  }
+  .pb-table td {
+    padding: 7px 4px;
+    border-bottom: 1px solid #eef3f9;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .pb-table tr:last-child td { border-bottom: none; }
+  .pb-stars-cell { color: var(--gold); letter-spacing: 0.5px; }
+  .pb-empty {
+    text-align: center;
+    padding: 14px 8px;
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .util-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .btn-util {
+    border: 1px solid var(--line);
+    background: #f8fbff;
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 9px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .btn-util.danger {
+    color: var(--red);
+    border-color: #fecaca;
+    background: #fff5f5;
+  }
+  .btn-util.danger-confirm {
+    color: #ffffff;
+    background: var(--red);
+    border-color: var(--red);
+  }
+
+  .footer {
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    padding: 4px 8px 8px;
+    line-height: 1.45;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Header -->
+  <header class="header">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
+          <rect x="4" y="13" width="20" height="7" rx="3" fill="#facc15"/>
+          <path d="M9 13L12 8H18L20 13H9Z" fill="#ffffff"/>
+          <circle cx="9.5" cy="20.5" r="3" fill="#0f2544" stroke="#ffffff" stroke-width="1.5"/>
+          <circle cx="19.5" cy="20.5" r="3" fill="#0f2544" stroke="#ffffff" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Times Tables Speed Racer</h1>
+        <p>10-question maths race · Stars &amp; bests</p>
+      </div>
+    </div>
+    <span class="badge-offline">Offline · Kids</span>
+  </header>
+
+  <!-- VIEW 1: LOBBY -->
+  <section id="lobbyView">
+    <div class="card hero" style="margin-bottom:12px;">
+      <div class="checker-strip" aria-hidden="true"></div>
+      <div class="hero-top">
+        <div>
+          <div class="hero-label">Selected Track</div>
+          <div class="hero-track-name" id="heroTrackName">7× Times Table</div>
+        </div>
+        <span class="demo-pill hidden" id="demoBadge">Made-up demo</span>
+      </div>
+
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-label">Best Time</div>
+          <div class="hero-stat-val" id="heroBestTime">--</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-label">Best Score</div>
+          <div class="hero-stat-val" id="heroBestScore">--</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-label">Stars</div>
+          <div class="hero-stat-val" id="heroBestStars"><span class="stars-dim">★★★</span></div>
+        </div>
+      </div>
+
+      <div class="track-wrap" aria-hidden="true">
+        <div class="track-road">
+          <div class="track-dashes"></div>
+          <div class="track-fill" id="lobbyTrackFill" style="width:0%"></div>
+          <div class="track-dots" id="lobbyTrackDots"></div>
+          <div class="track-car" id="lobbyTrackCar" style="left:8%">
+            <svg width="34" height="18" viewBox="0 0 36 20" fill="none">
+              <rect x="3" y="8" width="28" height="8" rx="3.5" fill="#ef4444"/>
+              <path d="M10 8L14 3H23L26 8H10Z" fill="#fde047"/>
+              <rect x="2" y="6" width="4" height="4" rx="1" fill="#ffffff"/>
+              <circle cx="10" cy="16" r="3.5" fill="#0f172a" stroke="#e2e8f0" stroke-width="1.5"/>
+              <circle cx="25" cy="16" r="3.5" fill="#0f172a" stroke="#e2e8f0" stroke-width="1.5"/>
+            </svg>
+          </div>
+          <div class="track-flag">
+            <svg width="16" height="20" viewBox="0 0 16 20" fill="none">
+              <rect x="1" y="1" width="2" height="18" fill="#ffffff"/>
+              <rect x="3" y="2" width="4" height="4" fill="#ffffff"/>
+              <rect x="7" y="2" width="4" height="4" fill="#0f172a"/>
+              <rect x="11" y="2" width="4" height="4" fill="#ffffff"/>
+              <rect x="3" y="6" width="4" height="4" fill="#0f172a"/>
+              <rect x="7" y="6" width="4" height="4" fill="#ffffff"/>
+              <rect x="11" y="6" width="4" height="4" fill="#0f172a"/>
+            </svg>
+          </div>
+        </div>
+        <div class="track-caption">
+          <span>START</span>
+          <span>10 CHECKPOINTS</span>
+          <span>FINISH</span>
+        </div>
+      </div>
+
+      <button class="btn-start" id="startRaceBtn" type="button">
+        <span>Start 10-Question Race!</span>
+      </button>
+    </div>
+
+    <!-- Track Picker -->
+    <div class="card" style="margin-bottom:12px;">
+      <div class="section-head">
+        <span class="section-title">Pick Your Times Table</span>
+        <span class="section-note">2× to 12× or Mixed</span>
+      </div>
+      <div class="mode-row" id="modeBtns">
+        <button class="mode-btn" data-track="easy" type="button">
+          <strong>Easy Starter</strong>
+          <span>2×, 5× &amp; 10× tables</span>
+        </button>
+        <button class="mode-btn" data-track="mixed" type="button">
+          <strong>Mixed Sprint</strong>
+          <span>All 2× to 12× tables</span>
+        </button>
+      </div>
+      <div class="table-grid" id="tableGrid"></div>
+    </div>
+
+    <!-- Personal Bests Board -->
+    <div class="card" id="bestsCard">
+      <div class="section-head">
+        <span class="section-title">Personal Bests</span>
+        <span class="section-note" id="bestsNote">Saved on this device</span>
+      </div>
+      <div class="pb-summary-row">
+        <div class="pb-tile">
+          <div class="pb-tile-label">Total Stars</div>
+          <div class="pb-tile-val" id="totalStarsVal">0</div>
+        </div>
+        <div class="pb-tile">
+          <div class="pb-tile-label">Races Run</div>
+          <div class="pb-tile-val" id="totalRacesVal">0</div>
+        </div>
+        <div class="pb-tile">
+          <div class="pb-tile-label">Fastest Lap</div>
+          <div class="pb-tile-val" id="fastestLapVal">--</div>
+        </div>
+      </div>
+      <div id="pbTableWrap"></div>
+      <div class="util-row">
+        <button class="btn-util" id="loadDemoBtn" type="button">Load demo bests</button>
+        <button class="btn-util danger" id="resetBestsBtn" type="button">Reset bests</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: ACTIVE RACE -->
+  <section id="raceView" class="hidden">
+    <div class="card">
+      <div class="race-hud">
+        <span class="hud-pill" id="raceTrackBadge">7× Table</span>
+        <span class="hud-pill" id="raceQCounter">Q 1 / 10</span>
+        <span class="hud-timer" id="raceTimer">0.0s</span>
+        <button class="btn-quit" id="quitRaceBtn" type="button">Quit</button>
+      </div>
+
+      <div class="race-track-light">
+        <div class="track-road">
+          <div class="track-dashes"></div>
+          <div class="track-fill" id="raceTrackFill" style="width:0%"></div>
+          <div class="track-dots" id="raceTrackDots"></div>
+          <div class="track-car" id="raceTrackCar" style="left:6%">
+            <svg width="34" height="18" viewBox="0 0 36 20" fill="none">
+              <rect x="3" y="8" width="28" height="8" rx="3.5" fill="#ef4444"/>
+              <path d="M10 8L14 3H23L26 8H10Z" fill="#fde047"/>
+              <rect x="2" y="6" width="4" height="4" rx="1" fill="#ffffff"/>
+              <circle cx="10" cy="16" r="3.5" fill="#0f172a" stroke="#e2e8f0" stroke-width="1.5"/>
+              <circle cx="25" cy="16" r="3.5" fill="#0f172a" stroke="#e2e8f0" stroke-width="1.5"/>
+            </svg>
+          </div>
+          <div class="track-flag">
+            <svg width="16" height="20" viewBox="0 0 16 20" fill="none">
+              <rect x="1" y="1" width="2" height="18" fill="#ffffff"/>
+              <rect x="3" y="2" width="4" height="4" fill="#ffffff"/>
+              <rect x="7" y="2" width="4" height="4" fill="#0f172a"/>
+              <rect x="11" y="2" width="4" height="4" fill="#ffffff"/>
+              <rect x="3" y="6" width="4" height="4" fill="#0f172a"/>
+              <rect x="7" y="6" width="4" height="4" fill="#ffffff"/>
+              <rect x="11" y="6" width="4" height="4" fill="#0f172a"/>
+            </svg>
+          </div>
+        </div>
+        <div class="track-caption">
+          <span id="raceScoreText">Score: 0 / 0</span>
+          <span id="raceSpeedHint">Tap an answer to boost!</span>
+        </div>
+      </div>
+
+      <div class="question-box">
+        <div class="question-kicker">Solve to boost your car</div>
+        <div class="question-text" id="questionText">7 × 8 = ?</div>
+        <div class="feedback-bar idle" id="feedbackBar">Pick the right answer below</div>
+      </div>
+
+      <div class="choices-grid" id="choicesGrid"></div>
+
+      <form class="kbd-row" id="kbdForm" autocomplete="off">
+        <input class="kbd-input" id="kbdInput" type="number" inputmode="numeric" pattern="[0-9]*" placeholder="Or type answer &amp; press Enter">
+        <button class="kbd-go" type="submit">Go</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- VIEW 3: ROUND SUMMARY -->
+  <section id="summaryView" class="hidden">
+    <div class="card summary-hero" style="margin-bottom:12px;">
+      <div class="checker-strip" aria-hidden="true"></div>
+      <div style="margin-top:4px;">
+        <span class="pb-badge hidden" id="summaryPbBadge">New Personal Best!</span>
+        <div class="summary-title" id="summaryTitle">Finish Line!</div>
+        <div class="summary-stars" id="summaryStars">★★★</div>
+        <div class="summary-sub" id="summarySub">7× Times Table · Great racing!</div>
+      </div>
+      <div class="summary-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-label">Time</div>
+          <div class="hero-stat-val" id="sumTime">19.4s</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-label">Accuracy</div>
+          <div class="hero-stat-val" id="sumAccuracy">9 / 10</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-label">Stars</div>
+          <div class="hero-stat-val" id="sumStarsNum">3 / 3</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <span class="section-title">Tricky Facts to Practise</span>
+        <span class="section-note" id="trickyCountNote">Review &amp; learn</span>
+      </div>
+      <div id="trickyWrap"></div>
+      <div class="summary-actions">
+        <button class="btn-primary-sm" id="raceAgainBtn" type="button">Race Again</button>
+        <button class="btn-secondary" id="backLobbyBtn" type="button">Pick Track &amp; Bests</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    Saved on your device only. No accounts, no logins, no ads, and no internet needed.
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "airt_times_tables_speed_racer_v1";
+  var TOTAL_QUESTIONS = 10;
+  var TABLES = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"];
+
+  var TRACK_LABELS = {
+    easy: "Easy Starter (2×, 5×, 10×)",
+    mixed: "Mixed Sprint (2×–12×)"
+  };
+  for (var i = 0; i < TABLES.length; i++) {
+    TRACK_LABELS[TABLES[i]] = TABLES[i] + "× Times Table";
+  }
+
+  var SHORT_LABELS = {
+    easy: "Easy Starter",
+    mixed: "Mixed 2×–12×"
+  };
+  for (var j = 0; j < TABLES.length; j++) {
+    SHORT_LABELS[TABLES[j]] = TABLES[j] + "× Table";
+  }
+
+  var state = {
+    selectedTrack: "7",
+    bests: {},
+    isDemo: false,
+    view: "lobby",
+    resetConfirm: false,
+    race: null
+  };
+
+  var timerHandle = null;
+  var advanceHandle = null;
+  var resetTimer = null;
+
+  // DOM helpers
+  function $(id) { return document.getElementById(id); }
+
+  function formatTime(ms) {
+    return (ms / 1000).toFixed(1) + "s";
+  }
+
+  function renderStarsHtml(count, onDark) {
+    var html = "";
+    for (var s = 1; s <= 3; s++) {
+      if (s <= count) {
+        html += '<span class="stars-gold">★</span>';
+      } else {
+        html += '<span class="' + (onDark ? "stars-dim" : "") + '" style="' + (onDark ? "" : "color:#cbd5e1") + '">★</span>';
+      }
+    }
+    return html;
+  }
+
+  function renderStarsText(count) {
+    var out = "";
+    for (var s = 1; s <= 3; s++) out += s <= count ? "★" : "☆";
+    return out;
+  }
+
+  function calcStars(score, timeMs) {
+    if ((score === TOTAL_QUESTIONS && timeMs <= 45000) || (score >= 9 && timeMs <= 30000)) return 3;
+    if (score >= 7) return 2;
+    return 1;
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        selectedTrack: state.selectedTrack,
+        bests: state.bests,
+        isDemo: state.isDemo
+      }));
+    } catch (e) {
+      // Ignore storage quota / private mode errors gracefully
+    }
+  }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      var parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        if (parsed.selectedTrack && TRACK_LABELS[parsed.selectedTrack]) {
+          state.selectedTrack = parsed.selectedTrack;
+        }
+        if (parsed.bests && typeof parsed.bests === "object") {
+          state.bests = parsed.bests;
+        }
+        state.isDemo = Boolean(parsed.isDemo);
+      }
+    } catch (e) {
+      // Ignore malformed storage
+    }
+  }
+
+  function buildTrackDots(containerEl, completedCount) {
+    containerEl.innerHTML = "";
+    for (var k = 0; k < TOTAL_QUESTIONS; k++) {
+      var dot = document.createElement("span");
+      dot.className = "track-dot" + (k < completedCount ? " done" : "");
+      containerEl.appendChild(dot);
+    }
+  }
+
+  function updateCarPosition(carEl, fillEl, dotsEl, progressCount) {
+    var pct = Math.max(0, Math.min(1, progressCount / TOTAL_QUESTIONS));
+    var leftPct = 6 + pct * 82;
+    carEl.style.left = leftPct + "%";
+    fillEl.style.width = (pct * 86) + "%";
+    buildTrackDots(dotsEl, progressCount);
+  }
+
+  function showView(name) {
+    state.view = name;
+    $("lobbyView").classList.toggle("hidden", name !== "lobby");
+    $("raceView").classList.toggle("hidden", name !== "race");
+    $("summaryView").classList.toggle("hidden", name !== "summary");
+  }
+
+  function renderLobby() {
+    var tr = state.selectedTrack;
+    var rec = state.bests[tr];
+
+    $("heroTrackName").textContent = TRACK_LABELS[tr] || "7× Times Table";
+    $("demoBadge").classList.toggle("hidden", !state.isDemo);
+
+    if (rec) {
+      $("heroBestTime").textContent = formatTime(rec.bestTimeMs);
+      $("heroBestScore").textContent = rec.bestScore + " / " + TOTAL_QUESTIONS;
+      $("heroBestStars").innerHTML = renderStarsHtml(rec.bestStars, true);
+    } else {
+      $("heroBestTime").textContent = "--";
+      $("heroBestScore").textContent = "--";
+      $("heroBestStars").innerHTML = renderStarsHtml(0, true);
+    }
+
+    var previewSteps = rec ? Math.min(TOTAL_QUESTIONS, rec.bestStars * 3) : 0;
+    updateCarPosition($("lobbyTrackCar"), $("lobbyTrackFill"), $("lobbyTrackDots"), previewSteps);
+
+    // Update mode buttons
+    var modeBtns = $("modeBtns").querySelectorAll("button[data-track]");
+    for (var m = 0; m < modeBtns.length; m++) {
+      modeBtns[m].classList.toggle("active", modeBtns[m].getAttribute("data-track") === tr);
+    }
+
+    // Build table grid
+    var grid = $("tableGrid");
+    grid.innerHTML = "";
+    for (var t = 0; t < TABLES.length; t++) {
+      var key = TABLES[t];
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "table-btn" + (tr === key ? " active" : "");
+      btn.setAttribute("data-track", key);
+
+      var numSpan = document.createElement("span");
+      numSpan.className = "t-num";
+      numSpan.textContent = key + "×";
+
+      var starSpan = document.createElement("span");
+      var trec = state.bests[key];
+      if (trec && trec.bestStars > 0) {
+        starSpan.className = "t-stars";
+        starSpan.textContent = renderStarsText(trec.bestStars);
+      } else {
+        starSpan.className = "t-stars empty";
+        starSpan.textContent = "☆☆☆";
+      }
+
+      btn.appendChild(numSpan);
+      btn.appendChild(starSpan);
+      btn.addEventListener("click", (function (k) {
+        return function () { selectTable(k); };
+      })(key));
+      grid.appendChild(btn);
+    }
+
+    renderBestsBoard();
+  }
+
+  function renderBestsBoard() {
+    var keys = Object.keys(state.bests);
+    var totalStars = 0;
+    var totalRaces = 0;
+    var fastestMs = null;
+
+    for (var i = 0; i < keys.length; i++) {
+      var r = state.bests[keys[i]];
+      if (!r) continue;
+      totalStars += r.bestStars || 0;
+      totalRaces += r.races || 0;
+      if (typeof r.bestTimeMs === "number" && (fastestMs === null || r.bestTimeMs < fastestMs)) {
+        fastestMs = r.bestTimeMs;
+      }
+    }
+
+    $("totalStarsVal").textContent = String(totalStars);
+    $("totalRacesVal").textContent = String(totalRaces);
+    $("fastestLapVal").textContent = fastestMs !== null ? formatTime(fastestMs) : "--";
+    $("bestsNote").textContent = state.isDemo ? "Made-up demo bests" : "Saved on this device";
+
+    var wrap = $("pbTableWrap");
+    wrap.innerHTML = "";
+    if (keys.length === 0) {
+      var empty = document.createElement("div");
+      empty.className = "pb-empty";
+      empty.textContent = "No races yet! Pick a times table above and race the clock.";
+      wrap.appendChild(empty);
+      return;
+    }
+
+    var order = ["easy", "mixed"].concat(TABLES);
+    keys.sort(function (a, b) {
+      return order.indexOf(a) - order.indexOf(b);
+    });
+
+    var table = document.createElement("table");
+    table.className = "pb-table";
+
+    var thead = document.createElement("thead");
+    thead.innerHTML = "<tr><th>Track</th><th>Best Time</th><th>Score</th><th>Stars</th><th>Races</th></tr>";
+    table.appendChild(thead);
+
+    var tbody = document.createElement("tbody");
+    for (var k = 0; k < keys.length; k++) {
+      var tk = keys[k];
+      var rec = state.bests[tk];
+      var tr = document.createElement("tr");
+
+      var tdName = document.createElement("td");
+      tdName.textContent = SHORT_LABELS[tk] || tk;
+
+      var tdTime = document.createElement("td");
+      tdTime.textContent = formatTime(rec.bestTimeMs);
+
+      var tdScore = document.createElement("td");
+      tdScore.textContent = rec.bestScore + "/10";
+
+      var tdStars = document.createElement("td");
+      tdStars.className = "pb-stars-cell";
+      tdStars.textContent = renderStarsText(rec.bestStars);
+
+      var tdRaces = document.createElement("td");
+      tdRaces.textContent = String(rec.races);
+
+      tr.appendChild(tdName);
+      tr.appendChild(tdTime);
+      tr.appendChild(tdScore);
+      tr.appendChild(tdStars);
+      tr.appendChild(tdRaces);
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+  }
+
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = a[i];
+      a[i] = a[j];
+      a[j] = tmp;
+    }
+    return a;
+  }
+
+  function makeChoices(a, b) {
+    var ans = a * b;
+    var set = {};
+    set[ans] = true;
+    var candidates = [
+      a * Math.max(1, b - 1),
+      a * (b + 1),
+      Math.max(1, a - 1) * b,
+      (a + 1) * b,
+      ans + 2,
+      Math.max(2, ans - 2),
+      ans + a,
+      Math.max(1, ans - a),
+      ans + 1,
+      Math.max(1, ans - 1),
+      ans + 10
+    ];
+    candidates = shuffle(candidates);
+    var list = [ans];
+    for (var i = 0; i < candidates.length && list.length < 4; i++) {
+      var c = candidates[i];
+      if (c > 0 && !set[c]) {
+        set[c] = true;
+        list.push(c);
+      }
+    }
+    while (list.length < 4) {
+      var fallback = ans + list.length + 3;
+      if (!set[fallback]) {
+        set[fallback] = true;
+        list.push(fallback);
+      }
+    }
+    return shuffle(list);
+  }
+
+  function generateQuestions(track) {
+    var qs = [];
+    if (track === "easy") {
+      var easyTables = [2, 5, 10];
+      var pool = [];
+      for (var e = 0; e < easyTables.length; e++) {
+        for (var m = 1; m <= 12; m++) {
+          pool.push({ a: easyTables[e], b: m });
+        }
+      }
+      var picked = shuffle(pool).slice(0, TOTAL_QUESTIONS);
+      for (var i = 0; i < picked.length; i++) {
+        qs.push({
+          a: picked[i].a,
+          b: picked[i].b,
+          answer: picked[i].a * picked[i].b,
+          choices: makeChoices(picked[i].a, picked[i].b)
+        });
+      }
+    } else if (track === "mixed") {
+      var mixPool = [];
+      for (var x = 2; x <= 12; x++) {
+        for (var y = 2; y <= 12; y++) {
+          mixPool.push({ a: x, b: y });
+        }
+      }
+      var mPicked = shuffle(mixPool).slice(0, TOTAL_QUESTIONS);
+      for (var p = 0; p < mPicked.length; p++) {
+        qs.push({
+          a: mPicked[p].a,
+          b: mPicked[p].b,
+          answer: mPicked[p].a * mPicked[p].b,
+          choices: makeChoices(mPicked[p].a, mPicked[p].b)
+        });
+      }
+    } else {
+      var base = parseInt(track, 10) || 7;
+      var mults = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]).slice(0, TOTAL_QUESTIONS);
+      for (var n = 0; n < mults.length; n++) {
+        qs.push({
+          a: base,
+          b: mults[n],
+          answer: base * mults[n],
+          choices: makeChoices(base, mults[n])
+        });
+      }
+    }
+    return qs;
+  }
+
+  function clearRaceTimers() {
+    if (timerHandle) {
+      clearInterval(timerHandle);
+      timerHandle = null;
+    }
+    if (advanceHandle) {
+      clearTimeout(advanceHandle);
+      advanceHandle = null;
+    }
+  }
+
+  function startRace(customQuestions) {
+    clearRaceTimers();
+    var track = state.selectedTrack;
+    var questions;
+    if (Array.isArray(customQuestions) && customQuestions.length > 0) {
+      questions = customQuestions.map(function (q) {
+        var ans = q.a * q.b;
+        return {
+          a: q.a,
+          b: q.b,
+          answer: ans,
+          choices: q.choices ? q.choices.slice() : makeChoices(q.a, q.b)
+        };
+      });
+    } else {
+      questions = generateQuestions(track);
+    }
+
+    state.race = {
+      track: track,
+      questions: questions,
+      index: 0,
+      score: 0,
+      missed: [],
+      startMs: Date.now(),
+      elapsedMs: 0,
+      locked: false
+    };
+
+    showView("race");
+    renderRaceQuestion();
+
+    timerHandle = setInterval(function () {
+      if (!state.race) return;
+      state.race.elapsedMs = Date.now() - state.race.startMs;
+      $("raceTimer").textContent = formatTime(state.race.elapsedMs);
+    }, 100);
+  }
+
+  function renderRaceQuestion() {
+    var r = state.race;
+    if (!r) return;
+    var q = r.questions[r.index];
+
+    $("raceTrackBadge").textContent = SHORT_LABELS[r.track] || (r.track + "× Table");
+    $("raceQCounter").textContent = "Q " + (r.index + 1) + " / " + r.questions.length;
+    $("raceTimer").textContent = formatTime(r.elapsedMs);
+    $("raceScoreText").textContent = "Score: " + r.score + " / " + r.index;
+    $("questionText").textContent = q.a + " × " + q.b + " = ?";
+
+    var fb = $("feedbackBar");
+    fb.className = "feedback-bar idle";
+    fb.textContent = "Pick the right answer below";
+
+    updateCarPosition($("raceTrackCar"), $("raceTrackFill"), $("raceTrackDots"), r.index);
+
+    var grid = $("choicesGrid");
+    grid.innerHTML = "";
+    for (var i = 0; i < q.choices.length; i++) {
+      var val = q.choices[i];
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "choice-btn";
+      btn.textContent = String(val);
+      btn.setAttribute("data-val", String(val));
+      btn.addEventListener("click", (function (v) {
+        return function () { submitAnswer(v); };
+      })(val));
+      grid.appendChild(btn);
+    }
+
+    var kbd = $("kbdInput");
+    kbd.value = "";
+  }
+
+  function submitAnswer(val) {
+    var r = state.race;
+    if (!r || r.locked) return;
+    r.locked = true;
+
+    var q = r.questions[r.index];
+    var isCorrect = Number(val) === q.answer;
+    var fb = $("feedbackBar");
+
+    var btns = $("choicesGrid").querySelectorAll("button");
+    for (var i = 0; i < btns.length; i++) {
+      var bVal = Number(btns[i].getAttribute("data-val"));
+      btns[i].disabled = true;
+      if (bVal === q.answer) {
+        btns[i].classList.add("correct");
+      } else if (bVal === Number(val) && !isCorrect) {
+        btns[i].classList.add("wrong");
+      }
+    }
+
+    if (isCorrect) {
+      r.score += 1;
+      fb.className = "feedback-bar good";
+      fb.textContent = "Turbo boost! " + q.a + " × " + q.b + " = " + q.answer;
+    } else {
+      r.missed.push({ a: q.a, b: q.b, answer: q.answer, picked: val });
+      fb.className = "feedback-bar hint";
+      fb.textContent = "Nice try! " + q.a + " × " + q.b + " = " + q.answer;
+    }
+
+    var nextDone = r.index + 1;
+    $("raceScoreText").textContent = "Score: " + r.score + " / " + nextDone;
+    updateCarPosition($("raceTrackCar"), $("raceTrackFill"), $("raceTrackDots"), nextDone);
+
+    advanceHandle = setTimeout(function () {
+      if (!state.race) return;
+      r.index += 1;
+      r.locked = false;
+      if (r.index >= r.questions.length) {
+        finishRace();
+      } else {
+        renderRaceQuestion();
+      }
+    }, isCorrect ? 520 : 900);
+  }
+
+  function finishRace(overrideElapsedMs) {
+    clearRaceTimers();
+    var r = state.race;
+    if (!r) return;
+
+    var elapsedMs = typeof overrideElapsedMs === "number" ? overrideElapsedMs : Math.max(100, Date.now() - r.startMs);
+    var stars = calcStars(r.score, elapsedMs);
+    var prev = state.bests[r.track];
+    var isNewPb = !prev || r.score > prev.bestScore || (r.score === prev.bestScore && elapsedMs < prev.bestTimeMs);
+
+    state.isDemo = false;
+    state.bests[r.track] = {
+      bestTimeMs: prev ? (isNewPb ? elapsedMs : prev.bestTimeMs) : elapsedMs,
+      bestScore: prev ? Math.max(prev.bestScore, r.score) : r.score,
+      bestStars: prev ? Math.max(prev.bestStars, stars) : stars,
+      races: prev ? prev.races + 1 : 1
+    };
+    saveState();
+
+    renderSummary({
+      track: r.track,
+      score: r.score,
+      total: r.questions.length,
+      elapsedMs: elapsedMs,
+      stars: stars,
+      isNewPb: isNewPb,
+      missed: r.missed
+    });
+  }
+
+  function renderSummary(res) {
+    showView("summary");
+    $("summaryPbBadge").classList.toggle("hidden", !res.isNewPb);
+    $("summaryTitle").textContent = res.score === res.total ? "Chequered Flag!" : "Finish Line!";
+    $("summaryStars").innerHTML = renderStarsHtml(res.stars, true);
+    $("summarySub").textContent = (TRACK_LABELS[res.track] || res.track) + " · " + (res.stars === 3 ? "Super speedy lap!" : res.stars === 2 ? "Great racing!" : "Good warm-up lap!");
+    $("sumTime").textContent = formatTime(res.elapsedMs);
+    $("sumAccuracy").textContent = res.score + " / " + res.total;
+    $("sumStarsNum").textContent = res.stars + " / 3";
+
+    var wrap = $("trickyWrap");
+    wrap.innerHTML = "";
+    if (!res.missed || res.missed.length === 0) {
+      $("trickyCountNote").textContent = "100% accurate";
+      var ok = document.createElement("div");
+      ok.className = "flawless-box";
+      ok.textContent = "Flawless lap! Every single times table fact nailed.";
+      wrap.appendChild(ok);
+    } else {
+      $("trickyCountNote").textContent = res.missed.length + (res.missed.length === 1 ? " fact to review" : " facts to review");
+      var list = document.createElement("div");
+      list.className = "tricky-list";
+      for (var i = 0; i < res.missed.length; i++) {
+        var m = res.missed[i];
+        var row = document.createElement("div");
+        row.className = "tricky-item";
+        var left = document.createElement("strong");
+        left.textContent = m.a + " × " + m.b + " = " + m.answer;
+        var right = document.createElement("span");
+        right.textContent = "You picked " + m.picked;
+        row.appendChild(left);
+        row.appendChild(right);
+        list.appendChild(row);
+      }
+      wrap.appendChild(list);
+    }
+  }
+
+  function selectTable(track) {
+    if (!TRACK_LABELS[track]) return;
+    state.selectedTrack = track;
+    saveState();
+    if (state.view === "lobby") {
+      renderLobby();
+    }
+  }
+
+  function loadDemo() {
+    clearRaceTimers();
+    state.selectedTrack = "7";
+    state.isDemo = true;
+    state.bests = {
+      easy:  { bestTimeMs: 16400, bestScore: 10, bestStars: 3, races: 4 },
+      "2":   { bestTimeMs: 14200, bestScore: 10, bestStars: 3, races: 3 },
+      "5":   { bestTimeMs: 15800, bestScore: 10, bestStars: 3, races: 2 },
+      "7":   { bestTimeMs: 22600, bestScore: 9,  bestStars: 3, races: 3 },
+      "10":  { bestTimeMs: 12900, bestScore: 10, bestStars: 3, races: 2 },
+      mixed: { bestTimeMs: 31500, bestScore: 8,  bestStars: 2, races: 2 }
+    };
+    saveState();
+    showView("lobby");
+    renderLobby();
+  }
+
+  function resetBests() {
+    clearRaceTimers();
+    state.bests = {};
+    state.isDemo = false;
+    state.resetConfirm = false;
+    updateResetBtn();
+    saveState();
+    renderLobby();
+  }
+
+  function updateResetBtn() {
+    var btn = $("resetBestsBtn");
+    if (state.resetConfirm) {
+      btn.textContent = "Tap again to clear";
+      btn.className = "btn-util danger-confirm";
+    } else {
+      btn.textContent = "Reset bests";
+      btn.className = "btn-util danger";
+    }
+  }
+
+  // Wire up events
+  $("startRaceBtn").addEventListener("click", function () { startRace(); });
+
+  var modeBtns = $("modeBtns").querySelectorAll("button[data-track]");
+  for (var mb = 0; mb < modeBtns.length; mb++) {
+    modeBtns[mb].addEventListener("click", function () {
+      selectTable(this.getAttribute("data-track"));
+    });
+  }
+
+  $("quitRaceBtn").addEventListener("click", function () {
+    clearRaceTimers();
+    state.race = null;
+    showView("lobby");
+    renderLobby();
+  });
+
+  $("kbdForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var raw = $("kbdInput").value.trim();
+    if (!raw) return;
+    var num = parseInt(raw, 10);
+    if (!isNaN(num)) submitAnswer(num);
+  });
+
+  $("raceAgainBtn").addEventListener("click", function () { startRace(); });
+
+  $("backLobbyBtn").addEventListener("click", function () {
+    showView("lobby");
+    renderLobby();
+  });
+
+  $("loadDemoBtn").addEventListener("click", function () { loadDemo(); });
+
+  $("resetBestsBtn").addEventListener("click", function () {
+    if (!state.resetConfirm) {
+      state.resetConfirm = true;
+      updateResetBtn();
+      if (resetTimer) clearTimeout(resetTimer);
+      resetTimer = setTimeout(function () {
+        state.resetConfirm = false;
+        updateResetBtn();
+      }, 3500);
+    } else {
+      if (resetTimer) clearTimeout(resetTimer);
+      resetBests();
+    }
+  });
+
+  // Public API for automated testing & demo recording
+  window.TimesTablesRacer = {
+    loadDemo: loadDemo,
+    selectTable: selectTable,
+    startRace: startRace,
+    submitAnswer: submitAnswer,
+    answerCurrent: function (beCorrect) {
+      var r = state.race;
+      if (!r || r.locked) return false;
+      var q = r.questions[r.index];
+      if (beCorrect) {
+        submitAnswer(q.answer);
+        return true;
+      }
+      for (var i = 0; i < q.choices.length; i++) {
+        if (q.choices[i] !== q.answer) {
+          submitAnswer(q.choices[i]);
+          return true;
+        }
+      }
+      return false;
+    },
+    showDemoSummary: function () {
+      clearRaceTimers();
+      state.selectedTrack = "7";
+      renderSummary({
+        track: "7",
+        score: 9,
+        total: 10,
+        elapsedMs: 19400,
+        stars: 3,
+        isNewPb: true,
+        missed: [{ a: 7, b: 8, answer: 56, picked: 54 }]
+      });
+    },
+    showLobby: function () {
+      clearRaceTimers();
+      showView("lobby");
+      renderLobby();
+    },
+    resetBests: resetBests,
+    getState: function () {
+      return {
+        selectedTrack: state.selectedTrack,
+        view: state.view,
+        isDemo: state.isDemo,
+        bests: state.bests,
+        raceIndex: state.race ? state.race.index : null,
+        raceScore: state.race ? state.race.score : null
+      };
+    }
+  };
+
+  // Init
+  loadState();
+  showView("lobby");
+  renderLobby();
+})();
+</script>
+</body>
+</html>
